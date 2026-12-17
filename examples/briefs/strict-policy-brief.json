@@ -1,0 +1,23 @@
+{
+  "name": "meta-ads-compliance",
+  "word_count": {
+    "min": 15,
+    "max": 60
+  },
+  "mandatory_keywords": [
+    "free trial",
+    "BriefCheck"
+  ],
+  "forbidden_words": [
+    "guaranteed",
+    "risk-free"
+  ],
+  "forbidden_claims": [
+    "clinically proven to reverse"
+  ],
+  "required_disclaimers": [
+    "Terms apply",
+    "Results may vary"
+  ],
+  "max_personal_attribute_questions": 0
+}

@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: BriefCheck API
+  description: Deterministic campaign brief QA gate. Evaluates marketing asset copy
+    against a structured brief and returns Pass / Fix / Block with line-level findings.
+    No LLM — rule-based scoring only.
+  contact:
+    name: darhaiderimam
+    url: https://github.com/darhaiderimam/briefcheck
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  version: 1.0.0
+paths:
+  /api/health:
+    get:
+      tags:
+      - health
+      summary: Health
+      operationId: health_api_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/evaluate:
+    post:
+      tags:
+      - evaluate
+      summary: Evaluate Api
+      operationId: evaluate_api_api_evaluate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluateRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluationReport'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    Brief:
+      properties:
+        name:
+          type: string
+          title: Name
+          default: untitled
+        word_count:
+          anyOf:
+          - $ref: '#/components/schemas/WordCountBounds'
+          - type: 'null'
+        mandatory_keywords:
+          items:
+            type: string
+          type: array
+          title: Mandatory Keywords
+        forbidden_words:
+          items:
+            type: string
+          type: array
+          title: Forbidden Words
+        forbidden_claims:
+          items:
+            type: string
+          type: array
+          title: Forbidden Claims
+        required_disclaimers:
+          items:
+            type: string
+          type: array
+          title: Required Disclaimers
+        max_personal_attribute_questions:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Max Personal Attribute Questions
+      type: object
+      title: Brief
+      description: Campaign brief rules applied to asset copy.
+    ErrorResponse:
+      properties:
+        error:
+          type: string
+          title: Error
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - error
+      - message
+      title: ErrorResponse
+    EvaluateRequest:
+      properties:
+        brief:
+          anyOf:
+          - $ref: '#/components/schemas/Brief'
+          - type: 'null'
+        asset_text:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Asset Text
+        brief_path:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Brief Path
+        asset_path:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Asset Path
+      type: object
+      title: EvaluateRequest
+    EvaluationReport:
+      properties:
+        brief:
+          type: string
+          title: Brief
+        score:
+          type: integer
+          title: Score
+        verdict:
+          $ref: '#/components/schemas/Verdict'
+        has_critical:
+          type: boolean
+          title: Has Critical
+        word_count:
+          type: integer
+          title: Word Count
+        findings:
+          items:
+            $ref: '#/components/schemas/Finding'
+          type: array
+          title: Findings
+      type: object
+      required:
+      - brief
+      - score
+      - verdict
+      - has_critical
+      - word_count
+      - findings
+      title: EvaluationReport
+    Finding:
+      properties:
+        rule_id:
+          type: string
+          title: Rule Id
+        message:
+          type: string
+          title: Message
+        penalty:
+          type: integer
+          title: Penalty
+        critical:
+          type: boolean
+          title: Critical
+          default: false
+        line:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Line
+        snippet:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Snippet
+      type: object
+      required:
+      - rule_id
+      - message
+      - penalty
+      title: Finding
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        service:
+          type: string
+          title: Service
+        version:
+          type: string
+          title: Version
+        python:
+          type: string
+          title: Python
+      type: object
+      required:
+      - status
+      - service
+      - version
+      - python
+      title: HealthResponse
+    Verdict:
+      type: string
+      enum:
+      - PASS
+      - FIX
+      - BLOCK
+      title: Verdict
+    WordCountBounds:
+      properties:
+        min:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Min
+        max:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Max
+      type: object
+      title: WordCountBounds

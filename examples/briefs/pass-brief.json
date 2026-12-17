@@ -1,0 +1,23 @@
+{
+  "name": "spring-wellness-launch",
+  "word_count": {
+    "min": 25,
+    "max": 90
+  },
+  "mandatory_keywords": [
+    "BriefCheck",
+    "campaign brief"
+  ],
+  "forbidden_words": [
+    "guaranteed",
+    "miracle"
+  ],
+  "forbidden_claims": [
+    "cure all",
+    "#1 doctor recommended"
+  ],
+  "required_disclaimers": [
+    "Results may vary"
+  ],
+  "max_personal_attribute_questions": 0
+}

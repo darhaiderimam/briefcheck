@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8091:8091"
+    volumes:
+      - ./app:/app/app
+      - ./templates:/app/templates
+      - ./examples:/app/examples
+      - ./tests:/app/tests
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8091", "--reload"]

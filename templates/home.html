@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BriefCheck — Campaign Brief QA Gate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f1c24;
+            --muted: #5a6b76;
+            --paper: #f3f6f4;
+            --panel: #ffffff;
+            --line: #d5dde3;
+            --accent: #0d7a5f;
+            --accent-soft: #d8f0e8;
+            --pass: #0d7a5f;
+            --fix: #b86e00;
+            --block: #b42318;
+            --pass-bg: #e6f5ef;
+            --fix-bg: #fff4e0;
+            --block-bg: #fdecea;
+            --shadow: 0 18px 40px rgba(15, 28, 36, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "DM Sans", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 500px at 10% -10%, #cfe8df 0%, transparent 55%),
+                radial-gradient(900px 400px at 100% 0%, #e4eef5 0%, transparent 50%),
+                linear-gradient(180deg, #eef3f0 0%, var(--paper) 40%, #e8eef1 100%);
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem 4rem;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            animation: rise 0.6s ease-out both;
+        }
+
+        .brand {
+            font-size: clamp(2.4rem, 5vw, 3.4rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            margin: 0 0 0.35rem;
+            line-height: 1.05;
+        }
+
+        .brand span { color: var(--accent); }
+
+        .tagline {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.05rem;
+            max-width: 36rem;
+        }
+
+        .layout {
+            display: grid;
+            gap: 1.25rem;
+            animation: rise 0.7s ease-out 0.08s both;
+        }
+
+        @media (min-width: 900px) {
+            .layout {
+                grid-template-columns: 1.1fr 0.9fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            resize: vertical;
+            background: #fafcfb;
+            color: var(--ink);
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .field { margin-bottom: 1rem; }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        button, .ghost {
+            appearance: none;
+            border: 0;
+            border-radius: 10px;
+            padding: 0.7rem 1.1rem;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        button[type="submit"] {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(13, 122, 95, 0.25);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-1px);
+            background: #0a6550;
+        }
+
+        .ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .ghost:hover { background: #f5f8f6; color: var(--ink); }
+
+        .error {
+            margin-bottom: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            background: var(--block-bg);
+            color: var(--block);
+            border: 1px solid #f3c4c0;
+        }
+
+        .report-empty {
+            color: var(--muted);
+            padding: 2rem 0.5rem;
+            text-align: center;
+        }
+
+        .verdict {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 0.45rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            margin-bottom: 0.85rem;
+            animation: pop 0.35s ease-out both;
+        }
+
+        .verdict.PASS { background: var(--pass-bg); color: var(--pass); }
+        .verdict.FIX { background: var(--fix-bg); color: var(--fix); }
+        .verdict.BLOCK { background: var(--block-bg); color: var(--block); }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .meta strong { color: var(--ink); }
+
+        .score {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .findings {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .finding {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            background: #fafcfb;
+            animation: rise 0.45s ease-out both;
+        }
+
+        .finding-head {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem;
+            align-items: baseline;
+            margin-bottom: 0.35rem;
+        }
+
+        .rule {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.75rem;
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+        }
+
+        .penalty {
+            font-size: 0.8rem;
+            color: var(--block);
+            font-weight: 600;
+        }
+
+        .critical {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--block);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .finding p { margin: 0.2rem 0; }
+
+        .snippet {
+            margin-top: 0.45rem;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+            white-space: pre-wrap;
+        }
+
+        .api-links {
+            margin-top: 1.5rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            animation: rise 0.7s ease-out 0.16s both;
+        }
+
+        .api-links a { color: var(--accent); }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1 class="brand">Brief<span>Check</span></h1>
+        <p class="tagline">Deterministic campaign brief QA — Pass, Fix, or Block before spend goes live. No LLM. Rule-based and repeatable.</p>
+    </header>
+
+    <div class="layout">
+        <form class="panel" method="post" action="/">
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <div class="field">
+                <label for="brief_json">Brief JSON</label>
+                <textarea id="brief_json" name="brief_json" required placeholder='{"name":"…","word_count":{"min":20,"max":80},…}'>{{ brief_json }}</textarea>
+            </div>
+
+            <div class="field">
+                <label for="asset_text">Asset copy</label>
+                <textarea id="asset_text" name="asset_text" required placeholder="Paste ad copy / landing snippet…">{{ asset_text }}</textarea>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Evaluate</button>
+                <a class="ghost" href="/api/health">Health</a>
+                <a class="ghost" href="/docs">OpenAPI</a>
+            </div>
+        </form>
+
+        <section class="panel" aria-live="polite">
+            {% if result is none %}
+                <div class="report-empty">Submit a brief and asset to see the QA report.</div>
+            {% else %}
+                <div class="verdict {{ result.verdict.value }}">{{ result.verdict.value }}</div>
+                <div class="meta">
+                    <div><span class="score">{{ result.score }}</span><div>score</div></div>
+                    <div><strong>{{ result.brief }}</strong><div>brief</div></div>
+                    <div><strong>{{ result.word_count }}</strong><div>words</div></div>
+                    <div><strong>{{ result.findings|length }}</strong><div>findings</div></div>
+                </div>
+
+                {% if not result.findings %}
+                    <p>No rule violations. Asset clears the brief gate.</p>
+                {% else %}
+                    <ul class="findings">
+                        {% for finding in result.findings %}
+                            <li class="finding" style="animation-delay: {{ 0.4 if loop.index0 * 0.05 > 0.4 else loop.index0 * 0.05 }}s">
+                                <div class="finding-head">
+                                    <span class="rule">{{ finding.rule_id }}</span>
+                                    {% if finding.penalty > 0 %}
+                                        <span class="penalty">−{{ finding.penalty }}</span>
+                                    {% endif %}
+                                    {% if finding.critical %}
+                                        <span class="critical">critical</span>
+                                    {% endif %}
+                                    {% if finding.line is not none %}
+                                        <span>line {{ finding.line }}</span>
+                                    {% endif %}
+                                </div>
+                                <p>{{ finding.message }}</p>
+                                {% if finding.snippet %}
+                                    <div class="snippet">{{ finding.snippet }}</div>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+
+    <p class="api-links">
+        JSON API: <code>POST /api/evaluate</code> with <code>{"brief":{…},"asset_text":"…"}</code>
+        · Docs: <a href="/docs">/docs</a>
+        · Spec: <a href="/openapi.yaml">openapi.yaml</a>
+    </p>
+</div>
+</body>
+</html>
