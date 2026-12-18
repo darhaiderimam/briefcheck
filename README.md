@@ -35,6 +35,10 @@ Starting score is **100**. Each finding subtracts its penalty (clamped at 0).
 
 Findings include `rule_id`, `message`, `penalty`, optional `line` / `snippet`, and `critical`.
 
+## Deploy on Vercel
+
+Import this GitHub repo in Vercel. Framework: **FastAPI** (auto-detected from `app/main.py`). No build command needed.
+
 ## Quick start (Docker)
 
 ```bash
