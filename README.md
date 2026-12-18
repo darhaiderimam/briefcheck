@@ -5,8 +5,15 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?logo=vercel&logoColor=white)](https://briefcheck-tawny.vercel.app/)
 
 Deterministic **campaign brief QA gate** for AI/marketing ops. Paste a brief JSON and asset copy; BriefCheck returns **PASS**, **FIX**, or **BLOCK** with line-level findings. No LLM — pure rule scoring.
+
+## Live demo
+
+**https://briefcheck-tawny.vercel.app/**
+
+![BriefCheck screenshot](docs/screenshot.png)
 
 ## Why
 
