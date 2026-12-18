@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = ROOT / "examples"
 TEMPLATES_DIR = ROOT / "templates"
+STATIC_DIR = ROOT / "static"
 
 
 def resolve_safe_path(path: str) -> Path:

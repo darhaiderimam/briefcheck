@@ -8,6 +8,7 @@ import yaml
 from fastapi import FastAPI, Form, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import __version__
@@ -19,7 +20,7 @@ from app.models import (
     EvaluationReport,
     HealthResponse,
 )
-from app.paths import TEMPLATES_DIR, load_example, read_json_file, read_text_file
+from app.paths import STATIC_DIR, TEMPLATES_DIR, load_example, read_json_file, read_text_file
 
 evaluator = Evaluator()
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
@@ -35,6 +36,9 @@ app = FastAPI(
     contact={"name": "darhaiderimam", "url": "https://github.com/darhaiderimam/briefcheck"},
     license_info={"name": "MIT", "url": "https://opensource.org/licenses/MIT"},
 )
+
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.exception_handler(RequestValidationError)
